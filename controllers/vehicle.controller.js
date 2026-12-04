@@ -1,0 +1,67 @@
+const Vehicle = require('../models/vehicle.model');
+const AppError = require('../utils/AppError');
+
+const createVehicle = async (req, res, next) => {
+  try {
+    const existingVehicle = await Vehicle.findOne({
+      plate: req.body.plate,
+    });
+
+    if (existingVehicle) {
+      return next(new AppError('This license plate is already registered.', 409));
+    }
+
+    const vehicle = await Vehicle.create(req.body);
+
+    return res.status(201).json({
+      status: 'success',
+      message: 'Vehicle registered successfully.',
+      data: { vehicle },
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return next(new AppError('This license plate is already registered.', 409));
+    }
+
+    return next(error);
+  }
+};
+
+const getVehicleByPlate = async (req, res, next) => {
+  try {
+    const vehicle = await Vehicle.findOne({
+      plate: req.params.plate.toUpperCase(),
+    });
+
+    if (!vehicle) {
+      return next(new AppError('Vehicle not found.', 404));
+    }
+
+    return res.status(200).json({
+      status: 'success',
+      data: { vehicle },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+const getAllVehicles = async (req, res, next) => {
+  try {
+    const vehicles = await Vehicle.find().sort({ brand: 1, model: 1 });
+
+    return res.status(200).json({
+      status: 'success',
+      results: vehicles.length,
+      data: { vehicles },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+module.exports = {
+  createVehicle,
+  getVehicleByPlate,
+  getAllVehicles,
+};
