@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const config = require('./config/env');
+const requestMiddleware = require('./middlewares/request.middleware');
 const errorMiddleware = require('./middlewares/error.middleware');
 const apiRoutes = require('./routes');
 
@@ -11,6 +12,8 @@ app.use(cors({
 }));
 
 app.use(express.json());
+
+app.use(requestMiddleware);
 
 app.use('/api', apiRoutes);
 

@@ -5,7 +5,6 @@ const logsDirectory = path.join(__dirname, '..', 'logs');
 
 const writeLog = (fileName, message) => {
   try {
-    // Crear la carpeta de logs si todavía no existe.
     fs.mkdirSync(logsDirectory, { recursive: true });
 
     const filePath = path.join(logsDirectory, fileName);
@@ -17,8 +16,11 @@ const writeLog = (fileName, message) => {
       'utf8',
     );
   } catch (error) {
-    console.error('Error al escribir el registro:', error.message);
+    // Evitar que un fallo al escribir logs interrumpa la aplicación.
+    return error;
   }
+
+  return undefined;
 };
 
 const logger = {
