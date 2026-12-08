@@ -22,15 +22,6 @@ router.post(
   authController.login,
 );
 
-router.get('/me', authMiddleware, (req, res) => {
-  res.status(200).json({
-    status: 'success',
-    data: {
-      user: {
-        id: req.user.id,
-      },
-    },
-  });
-});
+router.get('/me', authMiddleware, authController.getMe);
 
 module.exports = router;
