@@ -19,6 +19,12 @@ router.get(
   customerController.getAllCustomers,
 );
 
+router.patch(
+  '/:nationalId',
+  validate(customerSchema),
+  customerController.updateCustomerById,
+);
+
 router.get(
   '/:nationalId',
   customerController.getCustomerById,

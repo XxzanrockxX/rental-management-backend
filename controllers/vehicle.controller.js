@@ -8,7 +8,9 @@ const createVehicle = async (req, res, next) => {
     });
 
     if (existingVehicle) {
-      return next(new AppError('This license plate is already registered.', 409));
+      return next(
+        new AppError('This license plate is already registered.', 409)
+      );
     }
 
     const vehicle = await Vehicle.create(req.body);
@@ -20,7 +22,9 @@ const createVehicle = async (req, res, next) => {
     });
   } catch (error) {
     if (error.code === 11000) {
-      return next(new AppError('This license plate is already registered.', 409));
+      return next(
+        new AppError('This license plate is already registered.', 409)
+      );
     }
 
     return next(error);
@@ -29,8 +33,19 @@ const createVehicle = async (req, res, next) => {
 
 const getVehicleByPlate = async (req, res, next) => {
   try {
+    const plate = req.params.plate.trim().toUpperCase();
+    const normalizedPlate = plate.replace(/[\s-]/g, '');
+
+    const possiblePlates = [
+      plate,
+      normalizedPlate,
+      normalizedPlate.length > 3
+        ? `${normalizedPlate.slice(0, 3)}-${normalizedPlate.slice(3)}`
+        : normalizedPlate,
+    ];
+
     const vehicle = await Vehicle.findOne({
-      plate: req.params.plate.toUpperCase(),
+      plate: { $in: [...new Set(possiblePlates)] },
     });
 
     if (!vehicle) {
@@ -48,7 +63,10 @@ const getVehicleByPlate = async (req, res, next) => {
 
 const getAllVehicles = async (req, res, next) => {
   try {
-    const vehicles = await Vehicle.find().sort({ brand: 1, model: 1 });
+    const vehicles = await Vehicle.find().sort({
+      brand: 1,
+      model: 1,
+    });
 
     return res.status(200).json({
       status: 'success',
