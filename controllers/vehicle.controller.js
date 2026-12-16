@@ -9,7 +9,7 @@ const createVehicle = async (req, res, next) => {
 
     if (existingVehicle) {
       return next(
-        new AppError('This license plate is already registered.', 409)
+        new AppError('This license plate is already registered.', 409),
       );
     }
 
@@ -23,7 +23,7 @@ const createVehicle = async (req, res, next) => {
   } catch (error) {
     if (error.code === 11000) {
       return next(
-        new AppError('This license plate is already registered.', 409)
+        new AppError('This license plate is already registered.', 409),
       );
     }
 

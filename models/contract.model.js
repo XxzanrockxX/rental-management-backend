@@ -58,18 +58,18 @@ const contractSchema = new mongoose.Schema(
     },
     arrivalDate: {
       type: Date,
-      required: true,
+      default: null,
     },
     arrivalTime: {
       type: String,
-      required: true,
+      default: '',
     },
 
     // Kilometraje
     departureKms: {
       type: Number,
-      required: true,
       min: 0,
+      default: null,
     },
     arrivalKms: {
       type: Number,

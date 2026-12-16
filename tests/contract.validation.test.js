@@ -36,6 +36,45 @@ test('Debe aceptar un contrato con datos válidos', () => {
   assert.equal(error, undefined);
 });
 
+test('Debe aceptar un contrato sin fecha ni hora de llegada', () => {
+  const contract = { ...validContract };
+  delete contract.arrivalDate;
+  delete contract.arrivalTime;
+
+  const { value, error } = contractSchema.validate(contract);
+
+  assert.equal(error, undefined);
+  assert.equal(value.arrivalDate, null);
+  assert.equal(value.arrivalTime, '');
+});
+
+test('Debe aceptar un contrato sin ningún kilometraje', () => {
+  const contract = { ...validContract };
+  delete contract.departureKms;
+  delete contract.arrivalKms;
+  delete contract.kilometersTraveled;
+
+  const { value, error } = contractSchema.validate(contract);
+
+  assert.equal(error, undefined);
+  assert.equal(value.departureKms, null);
+  assert.equal(value.arrivalKms, null);
+  assert.equal(value.kilometersTraveled, null);
+});
+
+test('Debe aceptar un contrato sin fecha de llegada ni kilometrajes', () => {
+  const contract = { ...validContract };
+  delete contract.arrivalDate;
+  delete contract.arrivalTime;
+  delete contract.departureKms;
+  delete contract.arrivalKms;
+  delete contract.kilometersTraveled;
+
+  const { error } = contractSchema.validate(contract);
+
+  assert.equal(error, undefined);
+});
+
 test('Debe rechazar una cédula que no tenga 10 dígitos', () => {
   const { error } = contractSchema.validate({
     ...validContract,
@@ -64,10 +103,19 @@ test('Debe normalizar la placa a mayúsculas', () => {
   assert.equal(value.plate, 'ABC1234');
 });
 
-test('Debe rechazar una hora con formato incorrecto', () => {
+test('Debe rechazar una hora de salida con formato incorrecto', () => {
   const { error } = contractSchema.validate({
     ...validContract,
     departureTime: '25:90',
+  });
+
+  assert.ok(error);
+});
+
+test('Debe rechazar una hora de llegada con formato incorrecto cuando se proporciona', () => {
+  const { error } = contractSchema.validate({
+    ...validContract,
+    arrivalTime: '25:90',
   });
 
   assert.ok(error);
@@ -87,6 +135,33 @@ test('Debe rechazar un kilometraje de llegada inferior al de salida', () => {
   const { error } = contractSchema.validate({
     ...validContract,
     arrivalKms: 24000,
+  });
+
+  assert.ok(error);
+});
+
+test('Debe rechazar un kilometraje de salida negativo', () => {
+  const { error } = contractSchema.validate({
+    ...validContract,
+    departureKms: -1,
+  });
+
+  assert.ok(error);
+});
+
+test('Debe rechazar un kilometraje de llegada negativo', () => {
+  const { error } = contractSchema.validate({
+    ...validContract,
+    arrivalKms: -1,
+  });
+
+  assert.ok(error);
+});
+
+test('Debe rechazar kilómetros recorridos negativos', () => {
+  const { error } = contractSchema.validate({
+    ...validContract,
+    kilometersTraveled: -1,
   });
 
   assert.ok(error);

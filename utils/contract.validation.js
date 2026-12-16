@@ -25,24 +25,32 @@ const contractSchema = Joi.object({
 
   arrivalDate: Joi.string()
     .pattern(/^\d{4}-\d{2}-\d{2}$/)
-    .required(),
+    .allow('', null)
+    .default(null),
 
   arrivalTime: Joi.string()
     .pattern(/^([01]\d|2[0-3]):[0-5]\d$/)
-    .required(),
+    .allow('')
+    .default(''),
 
   // Kilometraje
   departureKms: Joi.number()
     .min(0)
-    .required(),
+    .allow(null)
+    .empty('')
+    .default(null),
 
   arrivalKms: Joi.number()
     .min(0)
-    .allow(null),
+    .allow(null)
+    .empty('')
+    .default(null),
 
   kilometersTraveled: Joi.number()
     .min(0)
-    .allow(null),
+    .allow(null)
+    .empty('')
+    .default(null),
 
   // Equipamiento
   equipment: Joi.array()
@@ -100,16 +108,22 @@ const contractSchema = Joi.object({
     .default(''),
 })
   .custom((value, helpers) => {
-    const departure = `${value.departureDate}T${value.departureTime}`;
-    const arrival = `${value.arrivalDate}T${value.arrivalTime}`;
+    // Validar fecha y hora de llegada solo si ambas existen
+    if (value.arrivalDate && value.arrivalTime) {
+      const departure = `${value.departureDate}T${value.departureTime}`;
+      const arrival = `${value.arrivalDate}T${value.arrivalTime}`;
 
-    if (arrival < departure) {
-      return helpers.error('contract.arrivalBeforeDeparture');
+      if (arrival < departure) {
+        return helpers.error('contract.arrivalBeforeDeparture');
+      }
     }
 
+    // Validar kilometraje solo cuando ambos valores existen
     if (
-      value.arrivalKms !== undefined
+      value.departureKms !== null
+      && value.departureKms !== undefined
       && value.arrivalKms !== null
+      && value.arrivalKms !== undefined
       && value.arrivalKms < value.departureKms
     ) {
       return helpers.error('contract.invalidMileage');
